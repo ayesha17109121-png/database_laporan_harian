@@ -4,25 +4,36 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#183b68">
-  <title>AREA FAIRUZZABADY v2.10.0 | Monitoring Toko</title>
+  <title>AREA FAIRUZZABADY v2.11.0 | Monitoring Toko</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <?!= include('Stylesheet') ?>
+  <link rel="stylesheet" href="assets/app.css?v=2.11.0-loading5">
+  <script defer src="config.js?v=2.11.0"></script>
+  <script defer src="assets/transport.js?v=2.11.0"></script>
+  <script defer src="assets/app.js?v=2.11.0-loading2"></script>
 </head>
 <body>
-  <div id="loadingOverlay" class="loading-overlay" aria-live="polite">
-    <div class="loading-card"><div class="spinner-border" role="status"></div><strong>Memproses data...</strong><small>Mohon tunggu sebentar.</small></div>
+  <div id="loadingOverlay" class="loading-overlay show" role="status" aria-live="polite" aria-label="Memproses data OPR">
+ <div class="opr-splash">
+  <div class="opr-orb-stage">
+   <div class="opr-orb-bezel" aria-hidden="true"></div>
+   <div class="opr-orb-track" aria-hidden="true"></div>
+   <div class="opr-orb-runner" aria-hidden="true"></div>
+   <div class="opr-orb-face">
+    <img class="opr-orb-logo" src="assets/opr-loading-emboss-v5.jpg" width="560" height="329" alt="Alfamart 2027 Bertumbuh">
+   </div>
   </div>
+  <p class="opr-splash-status">Memproses data OPR…</p>
+ </div>
+</div>
 
   <header class="topbar">
     <div class="brand-lockup">
-      <div class="brand-mark"><i class="fa-solid fa-chart-line"></i></div>
+      <div class="brand-mark brand-logo-mark"><img src="assets/visual-318e78b63120.jpg" alt="Logo Alfamart 2027 Bertumbuh"></div>
       <div><strong>AREA FAIRUZZABADY</strong><small>STORE PERFORMANCE</small></div>
     </div>
     <div class="topbar-actions">
+      <span id="connectionStatus" class="connection-status" role="status" aria-live="polite">Menghubungkan…</span>
       <span class="access-pill"><i class="fa-solid fa-unlock-keyhole"></i> Akses personel terbuka</span>
       <button id="themeToggle" class="icon-button" type="button" title="Ubah tema"><i class="fa-solid fa-moon"></i></button>
       <button id="adminButton" class="admin-button" type="button"><i class="fa-solid fa-shield-halved"></i><span>Admin</span></button>
@@ -32,19 +43,19 @@
   <main class="app-shell">
     <aside class="sidebar-card" aria-label="Panel navigasi OPR">
       <div class="sidebar-heading">
-        <div class="sidebar-heading-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="sidebar-heading-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-workspace" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#8de9c1"/><stop offset=".6" stop-color="#18a573"/><stop offset="1" stop-color="#096449"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#096449" opacity=".15"/><path d="m6 36 26-14 26 14v6L32 56 6 42Z" fill="#096449"/><path d="m6 36 26-14 26 14-26 14Z" fill="#7be4b5"/><path d="m6 25 26-14 26 14v6L32 45 6 31Z" fill="#096449"/><path d="m6 25 26-14 26 14-26 14Z" fill="url(#opr3d-workspace)"/><path d="m6 14 26-14 26 14v6L32 34 6 20Z" fill="#096449" transform="translate(0 3)"/><path d="m6 17 26-14 26 14-26 14Z" fill="url(#opr3d-workspace)"/><path d="m23 17 6 4 12-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         <div><span>RUANG KERJA</span><strong>Laporan harian OPR</strong><small>Pilih menu operasional</small></div>
       </div>
       <div class="sidebar-rule"></div>
       <div class="sidebar-section-label">MENU UTAMA</div>
       <nav class="page-tabs sidebar-nav" aria-label="Navigasi utama">
-        <button class="tab-button active" data-page="dashboard" aria-current="page"><span class="nav-icon"><i class="fa-solid fa-gauge-high"></i></span><span class="nav-label">Dashboard</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
-        <button class="tab-button" data-page="input"><span class="nav-icon"><i class="fa-solid fa-pen-to-square"></i></span><span class="nav-label">Input Actual</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
-        <button class="tab-button" data-page="monitoring"><span class="nav-icon"><i class="fa-solid fa-table-cells-large"></i></span><span class="nav-label">Monitoring OPR</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
-        <button class="tab-button" data-page="ppsa"><span class="nav-icon"><i class="fa-solid fa-layer-group"></i></span><span class="nav-label">PPSA</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
-        <button class="tab-button" data-page="progress"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav-label">Simulasi PPSA</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
-        <button class="tab-button" data-page="history"><span class="nav-icon"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="nav-label">Riwayat Laporan</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
-        <button class="tab-button d-none" id="adminTabButton" data-page="admin"><span class="nav-icon"><i class="fa-solid fa-sliders"></i></span><span class="nav-label">Pengaturan Admin</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
+        <button class="tab-button active" data-page="dashboard" aria-current="page"><span class="nav-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-nav-dashboard" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#9ddafa"/><stop offset=".6" stop-color="#278bd3"/><stop offset="1" stop-color="#174d9b"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#174d9b" opacity=".15"/><path d="M8 35V27a24 24 0 0 1 48 0v8l-9 9H17Z" fill="#174d9b"/><path d="M8 29a24 24 0 0 1 48 0v7H8Z" fill="url(#opr3d-nav-dashboard)"/><path d="M14 29a18 18 0 0 1 36 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M16 23l3 2m13-12v5m16 5-3 2" stroke="#174d9b" stroke-width="2.6" stroke-linecap="round"/><path d="M32 29l10-11" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="29" r="4.5" fill="#174d9b" stroke="#fff" stroke-width="1.5"/><rect x="18" y="39" width="28" height="4" rx="2" fill="#fff" opacity=".75"/></svg></span><span class="nav-label">Dashboard</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
+        <button class="tab-button" data-page="input"><span class="nav-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-nav-input" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffad91"/><stop offset=".6" stop-color="#ec4a36"/><stop offset="1" stop-color="#9e192a"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#9e192a" opacity=".15"/><rect x="12" y="13" width="37" height="43" rx="7" fill="#9e192a"/><rect x="9" y="7" width="37" height="43" rx="7" fill="url(#opr3d-nav-input)"/><rect x="15" y="13" width="25" height="31" rx="3" fill="#fff1e8"/><path d="M20 21h15M20 28h13M20 35h9" stroke="#dc8c81" stroke-width="2.5" stroke-linecap="round"/><path d="M31 38 49 14l7 5-18 24-10 4z" fill="#9e192a"/><path d="M30 35 48 11l7 5-18 24-9 4z" fill="#ffda52"/><path d="m30 35 7 5-9 4 2-9z" fill="#f9f4e3"/><path d="m28 44 2-5 3 3z" fill="#9e192a"/></svg></span><span class="nav-label">Input Actual</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
+        <button class="tab-button" data-page="monitoring"><span class="nav-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-nav-monitoring" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#a8d8ff"/><stop offset=".6" stop-color="#4774db"/><stop offset="1" stop-color="#283c9c"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#283c9c" opacity=".15"/><rect x="7" y="12" width="50" height="42" rx="7" fill="#283c9c"/><rect x="7" y="7" width="50" height="41" rx="7" fill="url(#opr3d-nav-monitoring)"/><rect x="13" y="14" width="38" height="27" rx="3" fill="#f0f7ff"/><path d="M15 22h34M15 30h34M25 15v25M38 15v25" stroke="#9bb6ee" stroke-width="2"/><rect x="27" y="24" width="9" height="4" rx="1" fill="#35b684"/><rect x="40" y="32" width="9" height="5" rx="1" fill="#f1b32c"/><path d="M25 54h14l5 5H20Z" fill="#283c9c"/></svg></span><span class="nav-label">Monitoring OPR</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
+        <button class="tab-button" data-page="ppsa"><span class="nav-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-nav-ppsa" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#8de9c1"/><stop offset=".6" stop-color="#18a573"/><stop offset="1" stop-color="#096449"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#096449" opacity=".15"/><path d="m6 36 26-14 26 14v6L32 56 6 42Z" fill="#096449"/><path d="m6 36 26-14 26 14-26 14Z" fill="#7be4b5"/><path d="m6 25 26-14 26 14v6L32 45 6 31Z" fill="#096449"/><path d="m6 25 26-14 26 14-26 14Z" fill="url(#opr3d-nav-ppsa)"/><path d="m6 14 26-14 26 14v6L32 34 6 20Z" fill="#096449" transform="translate(0 3)"/><path d="m6 17 26-14 26 14-26 14Z" fill="url(#opr3d-nav-ppsa)"/><path d="m23 17 6 4 12-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-label">PPSA</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
+        <button class="tab-button" data-page="progress"><span class="nav-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-nav-progress" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffe994"/><stop offset=".6" stop-color="#e7a11c"/><stop offset="1" stop-color="#a6600a"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#a6600a" opacity=".15"/><path d="M8 49h48l-7 7H15Z" fill="#a6600a"/><path d="M12 33h10v17H12Z" fill="#b76d10"/><path d="M9 29h10v17H9Z" fill="url(#opr3d-nav-progress)"/><path d="m19 29 3 4v17l-3-4z" fill="#a6600a"/><path d="M30 23h10v27H30Z" fill="#b76d10"/><path d="M27 19h10v27H27Z" fill="url(#opr3d-nav-progress)"/><path d="m37 19 3 4v27l-3-4z" fill="#a6600a"/><path d="M48 12h10v38H48Z" fill="#b76d10"/><path d="M45 8h10v38H45Z" fill="url(#opr3d-nav-progress)"/><path d="m55 8 3 4v38l-3-4z" fill="#a6600a"/><path d="M8 20 23 12l8 1L42 4" fill="none" stroke="#3278b8" stroke-width="3" stroke-linecap="round"/><path d="m36 4 7-1-1 7" fill="none" stroke="#3278b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nav-label">Simulasi PPSA</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
+        <button class="tab-button" data-page="history"><span class="nav-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-nav-history" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d4baff"/><stop offset=".6" stop-color="#9565dc"/><stop offset="1" stop-color="#5a389d"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#5a389d" opacity=".15"/><circle cx="34" cy="34" r="24" fill="#5a389d"/><circle cx="30" cy="28" r="24" fill="url(#opr3d-nav-history)"/><circle cx="30" cy="28" r="17" fill="#f8f1ff" stroke="#b8a0e6" stroke-width="1"/><path d="M30 16v13l9 5" stroke="#5a389d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="28" r="3" fill="#5a389d"/><path d="M8 18v-9m0 9h9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M9 16A24 24 0 0 1 44 8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></span><span class="nav-label">Riwayat Laporan</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
+        <button class="tab-button d-none" id="adminTabButton" data-page="admin"><span class="nav-icon"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-nav-admin" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#b4cbdf"/><stop offset=".6" stop-color="#708bab"/><stop offset="1" stop-color="#3f5875"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#3f5875" opacity=".15"/><rect x="9" y="11" width="46" height="44" rx="8" fill="#3f5875"/><rect x="6" y="6" width="46" height="44" rx="8" fill="url(#opr3d-nav-admin)"/><path d="M15 19h28M15 28h28M15 37h28" stroke="#e9f5ff" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="19" r="5" fill="#3f5875" stroke="#fff" stroke-width="1.5"/><circle cx="37" cy="28" r="5" fill="#3f5875" stroke="#fff" stroke-width="1.5"/><circle cx="27" cy="37" r="5" fill="#3f5875" stroke="#fff" stroke-width="1.5"/></svg></span><span class="nav-label">Pengaturan Admin</span><i class="fa-solid fa-chevron-right nav-chevron"></i></button>
       </nav>
       <div class="sidebar-footnote">
         <span class="sidebar-status-dot"></span>
@@ -63,6 +74,12 @@
     </section>
 
     <section id="page-dashboard" class="page-section">
+      <div class="dashboard-shortcuts" aria-label="Menu cepat">
+        <button type="button" class="shortcut-item" data-page="input"><span class="shortcut-icon shortcut-red"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-short-input" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffad91"/><stop offset=".6" stop-color="#ec4a36"/><stop offset="1" stop-color="#9e192a"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#9e192a" opacity=".15"/><rect x="12" y="13" width="37" height="43" rx="7" fill="#9e192a"/><rect x="9" y="7" width="37" height="43" rx="7" fill="url(#opr3d-short-input)"/><rect x="15" y="13" width="25" height="31" rx="3" fill="#fff1e8"/><path d="M20 21h15M20 28h13M20 35h9" stroke="#dc8c81" stroke-width="2.5" stroke-linecap="round"/><path d="M31 38 49 14l7 5-18 24-10 4z" fill="#9e192a"/><path d="M30 35 48 11l7 5-18 24-9 4z" fill="#ffda52"/><path d="m30 35 7 5-9 4 2-9z" fill="#f9f4e3"/><path d="m28 44 2-5 3 3z" fill="#9e192a"/></svg></span><span>Input Actual</span></button>
+        <button type="button" class="shortcut-item" data-page="monitoring"><span class="shortcut-icon shortcut-blue"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-short-monitoring" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#a8d8ff"/><stop offset=".6" stop-color="#4774db"/><stop offset="1" stop-color="#283c9c"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#283c9c" opacity=".15"/><rect x="7" y="12" width="50" height="42" rx="7" fill="#283c9c"/><rect x="7" y="7" width="50" height="41" rx="7" fill="url(#opr3d-short-monitoring)"/><rect x="13" y="14" width="38" height="27" rx="3" fill="#f0f7ff"/><path d="M15 22h34M15 30h34M25 15v25M38 15v25" stroke="#9bb6ee" stroke-width="2"/><rect x="27" y="24" width="9" height="4" rx="1" fill="#35b684"/><rect x="40" y="32" width="9" height="5" rx="1" fill="#f1b32c"/><path d="M25 54h14l5 5H20Z" fill="#283c9c"/></svg></span><span>Monitoring</span></button>
+        <button type="button" class="shortcut-item" data-page="ppsa"><span class="shortcut-icon shortcut-gold"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-short-ppsa" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#8de9c1"/><stop offset=".6" stop-color="#18a573"/><stop offset="1" stop-color="#096449"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#096449" opacity=".15"/><path d="m6 36 26-14 26 14v6L32 56 6 42Z" fill="#096449"/><path d="m6 36 26-14 26 14-26 14Z" fill="#7be4b5"/><path d="m6 25 26-14 26 14v6L32 45 6 31Z" fill="#096449"/><path d="m6 25 26-14 26 14-26 14Z" fill="url(#opr3d-short-ppsa)"/><path d="m6 14 26-14 26 14v6L32 34 6 20Z" fill="#096449" transform="translate(0 3)"/><path d="m6 17 26-14 26 14-26 14Z" fill="url(#opr3d-short-ppsa)"/><path d="m23 17 6 4 12-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Monitoring PPSA</span></button>
+        <button type="button" class="shortcut-item" data-page="history"><span class="shortcut-icon shortcut-green"><svg class="opr3d-glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><linearGradient id="opr3d-short-history" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d4baff"/><stop offset=".6" stop-color="#9565dc"/><stop offset="1" stop-color="#5a389d"/></linearGradient></defs><ellipse cx="32" cy="58" rx="22" ry="3.5" fill="#5a389d" opacity=".15"/><circle cx="34" cy="34" r="24" fill="#5a389d"/><circle cx="30" cy="28" r="24" fill="url(#opr3d-short-history)"/><circle cx="30" cy="28" r="17" fill="#f8f1ff" stroke="#b8a0e6" stroke-width="1"/><path d="M30 16v13l9 5" stroke="#5a389d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="28" r="3" fill="#5a389d"/><path d="M8 18v-9m0 9h9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M9 16A24 24 0 0 1 44 8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></span><span>Riwayat</span></button>
+      </div>
       <div class="section-toolbar">
         <div><h2>Ringkasan Pencapaian</h2><p>Pilih tanggal dan indikator untuk melihat kondisi seluruh toko.</p></div>
         <div class="toolbar-fields">
@@ -78,22 +95,7 @@
         <article class="summary-card"><div class="summary-icon amber"><i class="fa-solid fa-hourglass-half"></i></div><div><span>Belum Input</span><strong id="summaryPending">-</strong><small>Toko belum mengirim laporan</small></div></article>
         <article class="summary-card"><div class="summary-icon purple"><i class="fa-solid fa-bullseye"></i></div><div><span>Achievement Net Sales</span><strong id="summaryAchievement">-</strong><small>Aktual dibanding target gabungan</small></div></article>
       </div>
-
-      <div class="dashboard-grid">
-        <article class="panel chart-panel">
-          <div class="panel-heading"><div><h3>Target vs Aktual Net Sales</h3><p>Akumulasi seluruh toko pada tanggal terpilih</p></div><span class="panel-tag">NET SALES</span></div>
-          <div class="chart-wrap"><canvas id="salesChart"></canvas></div>
-          <div class="chart-foot"><div><span>Total Target</span><strong id="summaryNetTarget">Rp 0</strong></div><div><span>Total Aktual</span><strong id="summaryNetActual">Rp 0</strong></div></div>
-        </article>
-        <article class="panel insight-panel">
-          <div class="panel-heading"><div><h3>Status Pengisian</h3><p>Progress kelengkapan laporan harian</p></div><span class="panel-tag" id="storeCountTag">TOKO AKTIF</span></div>
-          <div class="progress-ring" id="progressRing"><div><strong id="progressPercent">0%</strong><span>terisi</span></div></div>
-          <div class="progress-legend"><span><i class="dot green-dot"></i> Sudah input <strong id="progressDone">0</strong></span><span><i class="dot gray-dot"></i> Belum input <strong id="progressTodo">-</strong></span></div>
-          <p class="insight-text" id="dashboardInsight">Data laporan akan muncul setelah personel mengirim input aktual.</p>
-        </article>
-      </div>
-
-      <article id="dashboardStoreTablePanel" class="panel table-panel monitoring-panel">
+<article id="dashboardStoreTablePanel" class="panel table-panel monitoring-panel">
         <div class="panel-heading panel-heading-wrap">
           <div><h3>Monitoring Seluruh Toko</h3><p id="storeTableSubtitle">Perbandingan berdasarkan indikator terpilih.</p></div>
           <div class="monitoring-panel-actions">
@@ -112,12 +114,14 @@
     </section>
 
     <section id="page-input" class="page-section d-none">
+      <div class="input-reference-banner"><div class="input-reference-icon"><i class="fa-solid fa-clipboard-list"></i></div><div><span>FORMULIR OPERASIONAL</span><h2>Input Laporan Toko</h2><p>Lengkapi data aktual dan bukti pendukung sesuai tanggal laporan.</p></div></div>
       <div class="section-toolbar"><div><h2>Input Actual Harian</h2><p>Pilih toko dan tanggal. Target akan tampil otomatis sesuai master target OPR.</p></div><span class="form-note"><i class="fa-solid fa-circle-info"></i> Tanpa login personel</span></div>
       <article class="panel input-panel">
         <div class="form-grid top-form-grid">
           <label class="field"><span>Tanggal laporan <b>*</b></span><input id="inputDate" type="date" class="form-control" required></label>
           <label class="field"><span>Pilih toko <b>*</b></span><select id="inputStore" class="form-select" required><option value="">Pilih toko</option></select></label>
         </div>
+        <div class="d-flex justify-content-end mb-2"><button id="refreshInputForm" type="button" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-rotate me-1"></i> Muat ulang data toko</button></div>
         <div id="existingReportNotice" class="notice notice-info d-none"><i class="fa-solid fa-pen-to-square"></i><span>Laporan untuk toko dan tanggal ini sudah ada. Simpan kembali untuk memperbarui data.</span></div>
         <div class="input-section-heading"><div><h3>Realisasi 12 Indikator</h3><p>Masukkan angka aktual. Titik pemisah ribuan muncul otomatis. Target tampil sebagai referensi dan tidak dapat diubah dari halaman personel.</p></div><span class="required-hint">* Semua kolom aktual wajib diisi. Nilai 0 diperbolehkan.</span></div>
         <div id="inputKpiGrid" class="kpi-input-grid"></div>
@@ -229,8 +233,27 @@
           <div id="adminTargetGrid" class="admin-target-grid"></div>
           <button id="saveTargetsButton" class="btn btn-primary w-100 mt-3"><i class="fa-solid fa-floppy-disk me-2"></i>Simpan Perubahan Target</button>
         </article>
-        <article class="panel admin-security-panel"><div class="panel-heading"><div><h3>Keamanan Admin</h3><p>Ganti kata sandi awal setelah login pertama.</p></div><span class="panel-tag">PROTECTED</span></div>
-          <form id="changePasswordForm" class="d-grid gap-3"><label class="field"><span>Kata sandi baru</span><input id="newAdminPassword" type="password" class="form-control" minlength="10" required placeholder="Minimal 10 karakter"></label><label class="field"><span>Ulangi kata sandi baru</span><input id="confirmAdminPassword" type="password" class="form-control" minlength="10" required placeholder="Ulangi kata sandi"></label><button class="btn btn-outline-primary" type="submit">Perbarui Kata Sandi</button></form>
+<article class="panel admin-achievement-color-panel">
+          <div class="panel-heading"><div><h3>Pengaturan Warna Achievement</h3><p>Atur batas persentase dan warna achievement secara global untuk seluruh toko.</p></div><span class="panel-tag">PENGATURAN GLOBAL</span></div>
+          <div class="achievement-color-group">
+            <h4>Aktual Harian</h4>
+            <label class="achievement-color-field"><span>Di bawah target, sampai (%)</span><input id="dailyBelowThreshold" type="number" min="0" max="1000" step="0.01" value="30" aria-label="Batas merah aktual harian"></label>
+            <label class="achievement-color-field"><span>Mencapai / di atas target, mulai (%)</span><input id="dailyAchievedThreshold" type="number" min="0" max="1000" step="0.01" value="31" aria-label="Batas hijau aktual harian"></label>
+            <label class="achievement-color-field"><span>Warna di bawah batas</span><input id="dailyBelowColor" type="color" value="#ff5d5d" aria-label="Warna aktual harian di bawah batas"></label>
+            <label class="achievement-color-field"><span>Warna mencapai batas</span><input id="dailyAchievedColor" type="color" value="#25a55b" aria-label="Warna aktual harian mencapai batas"></label>
+          </div>
+          <div class="achievement-color-group">
+            <h4>Aktual MTD (s/d sekarang)</h4>
+            <label class="achievement-color-field"><span>Di bawah target, sampai (%)</span><input id="mtdBelowThreshold" type="number" min="0" max="1000" step="0.01" value="99" aria-label="Batas merah aktual MTD"></label>
+            <label class="achievement-color-field"><span>Mencapai / di atas target, mulai (%)</span><input id="mtdAchievedThreshold" type="number" min="0" max="1000" step="0.01" value="100" aria-label="Batas hijau aktual MTD"></label>
+            <label class="achievement-color-field"><span>Warna di bawah batas</span><input id="mtdBelowColor" type="color" value="#ff5d5d" aria-label="Warna aktual MTD di bawah batas"></label>
+            <label class="achievement-color-field"><span>Warna mencapai batas</span><input id="mtdAchievedColor" type="color" value="#25a55b" aria-label="Warna aktual MTD mencapai batas"></label>
+          </div>
+          <button id="saveAchievementColorsButton" class="btn btn-primary w-100 mt-3"><i class="fa-solid fa-palette me-2"></i>Simpan Pengaturan Achievement</button>
+          <p class="admin-help-text">Pengaturan ini berlaku untuk seluruh toko. Nilai di antara batas merah dan hijau ditampilkan dengan warna netral.</p>
+        </article>
+<article class="panel admin-security-panel"><div class="panel-heading"><div><h3>Keamanan Admin</h3><p>Ubah username dan kata sandi akun administrator.</p></div><span class="panel-tag">PROTECTED</span></div>
+          <form id="changePasswordForm" class="d-grid gap-3"><label class="field"><span>Username baru</span><input id="newAdminUsername" type="text" class="form-control" minlength="6" maxlength="40" pattern="[A-Za-z0-9]{6,40}" autocomplete="username" required placeholder="Huruf/angka, minimal 6 karakter"></label><label class="field"><span>Kata sandi baru</span><input id="newAdminPassword" type="password" class="form-control" minlength="6" pattern="[A-Za-z0-9]{6,}" autocomplete="new-password" required placeholder="Huruf/angka, minimal 6 karakter"></label><label class="field"><span>Ulangi kata sandi baru</span><input id="confirmAdminPassword" type="password" class="form-control" minlength="6" required placeholder="Ulangi kata sandi"></label><button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-user-shield me-2"></i>Perbarui Akun Admin</button></form>
           <div class="security-note"><i class="fa-solid fa-lock"></i> Pengelolaan toko, target, dan pembukaan tanggal hanya tersedia setelah Admin terautentikasi.</div>
         </article>
       </div>
@@ -278,16 +301,37 @@
       <article class="panel table-panel mt-3"><div class="panel-heading"><div><h3>Riwayat Aktivitas</h3><p>Catatan perubahan laporan, toko, target, dan akses tanggal.</p></div><button id="refreshAudit" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-rotate"></i> Muat Ulang</button></div><div class="table-responsive"><table class="table data-table align-middle mb-0"><thead><tr><th>Waktu</th><th>Aksi</th><th>Objek</th><th>Detail</th></tr></thead><tbody id="auditTableBody"><tr><td colspan="4" class="empty-cell">Belum ada aktivitas.</td></tr></tbody></table></div></article>
     </section>
 
-      <footer class="app-footer"><span>OPR GAS · Monitoring Pencapaian Toko</span><span id="versionLabel">Versi 2.10.0</span></footer>
+      <footer class="app-footer"><span>OPR · GitHub Pages / GAS · Monitoring Pencapaian Toko</span><span id="versionLabel">Versi 2.11.0</span></footer>
     </div>
   </main>
 
-  <div id="adminLoginModal" class="modal-shell d-none" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
-    <div class="modal-backdrop" data-close-admin></div><div class="modal-card login-modal-card"><button class="modal-close" type="button" data-close-admin aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button><div class="modal-brand"><i class="fa-solid fa-shield-halved"></i></div><h2 id="adminLoginTitle">Login Admin</h2><p>Masuk untuk mengelola target dan data aplikasi.</p><form id="adminLoginForm" class="d-grid gap-3"><label class="field"><span>Username</span><input id="adminUsername" class="form-control" autocomplete="username" value="admin" required></label><label class="field"><span>Kata sandi</span><input id="adminPassword" type="password" class="form-control" autocomplete="current-password" required></label><button class="btn btn-primary btn-lg" type="submit">Masuk sebagai Admin</button></form></div>
+  <div id="adminLoginModal" class="modal-shell admin-login-screen d-none" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <div class="admin-login-backdrop" data-close-admin></div>
+    <div class="admin-login-layout portal-login-layout">
+      <div class="admin-login-visual portal-login-hero" aria-label="Dashboard AREA FAIRUZZABADY"></div>
+      <div class="admin-login-form-side portal-login-card">
+        <button class="admin-login-close" type="button" data-close-admin aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+        <div class="admin-login-form-content">
+          <div class="portal-user-badge"><i class="fa-solid fa-user"></i></div>
+          <span class="form-eyebrow">PORTAL LEADER STORE</span>
+          <h2 id="adminLoginTitle">Login ke Akun Anda</h2>
+          <p>Masuk untuk mengakses dashboard AREA FAIRUZZABADY.</p>
+          <form id="adminLoginForm" class="admin-login-form">
+            <label class="field"><span>NIK / Username</span><div class="login-input-wrap"><i class="fa-regular fa-user"></i><input id="adminUsername" class="form-control" autocomplete="username" value="admin" required placeholder="NIK / Username"></div></label>
+            <label class="field"><span>Password</span><div class="login-input-wrap password-login-wrap"><i class="fa-solid fa-lock"></i><input id="adminPassword" type="password" class="form-control" autocomplete="current-password" required placeholder="Password"><button id="adminPasswordToggle" class="password-visibility-toggle" type="button" aria-label="Tampilkan password"><i class="fa-regular fa-eye"></i></button></div></label>
+            <button class="btn btn-primary btn-lg admin-login-submit" type="submit">Login <i class="fa-solid fa-arrow-right"></i></button>
+          </form>
+          <button class="portal-forgot-password" id="adminForgotPassword" type="button">Lupa Password?</button>
+          <div class="admin-login-security"><i class="fa-solid fa-lock"></i><span>Akses aman khusus administrator. Jangan bagikan akun Anda.</span></div>
+        </div>
+        <div class="admin-login-copyright">AREA FAIRUZZABADY OPR · VERSI 2.11.0</div>
+      </div>
+    </div>
   </div>
 
 
+  <div id="connectionError" class="opr-connection-error d-none" role="alert"><strong>Koneksi backend belum siap.</strong><span id="connectionErrorMessage"></span><button id="retryConnection" type="button" class="btn btn-sm btn-primary">Coba lagi</button></div>
   <div id="toastRegion" class="toast-region" aria-live="polite"></div>
-  <?!= include('JavaScript') ?>
+  
 </body>
 </html>
