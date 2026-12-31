@@ -21,8 +21,31 @@ function clearPublic(){
 function publicExpired(){
   lockPublic();clearPublic();location.reload();
 }
+// Tampilkan loading 3D sejak aksi login, bukan setelah server menjawab.
+let publicProgressTimer=null;
+function setPublicProgress(message){
+  clearTimeout(publicProgressTimer);
+  const overlay=$('loadingOverlay'), status=$('publicProgressStatus');
+  document.body.classList.toggle('public-auth-busy',!!message);
+  $('publicLoginModal').inert=!!message;
+  status.textContent=message||'Memproses data OPR…';
+  overlay.setAttribute('aria-label',status.textContent);
+  if(message)publicProgressTimer=setTimeout(()=>{
+    status.textContent=message+' Koneksi lebih lama, mohon tunggu…';
+    overlay.setAttribute('aria-label',status.textContent);
+  },8000);
+}
+// Batas tunggu hanya untuk autentikasi dan pembacaan data awal, bukan operasi simpan.
+function withPublicDeadline(promise){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(new Error('Koneksi terlalu lama. Periksa internet lalu coba lagi.')),45000);
+  })]).finally(()=>clearTimeout(timer));
+}
 async function publicStart(){
   lockPublic();
+  // Persiapkan iframe GAS sejak halaman login terbuka; tidak mengirim kredensial.
+  window.OPRTransport.connected().catch(()=>{});
   const form=$('publicLoginForm'), button=$('publicLoginSubmit'), error=$('publicLoginError');
   const field=$('publicPassword'), toggle=$('publicPasswordToggle');
   if(toggle)toggle.addEventListener('click',()=>{
@@ -40,22 +63,23 @@ async function publicStart(){
     event.preventDefault();
     if(button.disabled)return;
     button.disabled=true;error.textContent='';
+    setPublicProgress('Memverifikasi login…');
     try{
       const result=await callServer('publicLogin',$('publicUsername').value,field.value);
       if(!result||!result.success)throw new Error(result?.message||'Login gagal.');
       publicToken=result.data.token;sessionStorage.setItem('oprPublicToken',publicToken);
-      field.value='';unlockPublic();await init();
-    }catch(err){error.textContent=err.message||String(err);field.focus()}
-    finally{button.disabled=false}
+      field.value='';setPublicProgress('Login berhasil. Menyiapkan dashboard…');unlockPublic();await init();
+    }catch(err){error.textContent=err.message||String(err)}
+    finally{setPublicProgress(null);button.disabled=false;if(document.body.classList.contains('public-locked'))field.focus()}
   });
   if(publicToken){
-    button.disabled=true;error.textContent='Memeriksa sesi…';
+    button.disabled=true;error.textContent='';setPublicProgress('Memeriksa sesi…');
     try{
       const result=await callServer('publicSession');
       if(!result?.success)throw new Error(result?.message||'Sesi tidak valid.');
-      error.textContent='';unlockPublic();await init();
+      error.textContent='';setPublicProgress('Sesi valid. Menyiapkan dashboard…');unlockPublic();await init();
     }catch(err){clearPublic();error.textContent=err.message||String(err)}
-    finally{button.disabled=false}
+    finally{setPublicProgress(null);button.disabled=false}
   }else{clearPublic();$('publicUsername').focus()}
 }
 
@@ -126,7 +150,7 @@ state.inputLoadedKey='';state.savingReport=false;
 function toast(message,type='success'){
   const el=document.createElement('div');el.className='toast-item'+(type==='error'?' error':'');el.textContent=message;$('toastRegion').appendChild(el);setTimeout(()=>el.remove(),4200);
 }
-function callServer(name,...args){return window.OPRTransport.call(name,publicToken,...args)}
+function callServer(name,...args){const request=window.OPRTransport.call(name,publicToken,...args);return ['publicLogin','publicSession','getInitialData'].includes(name)?withPublicDeadline(request):request}
 async function api(name,...args){
   const write=WRITES.has(name);
   if(write)setLoading(true);else readCount++;
@@ -268,7 +292,7 @@ async function init(){
     const boot=initial.bootstrap;cacheSnapshot(initial.dashboard);state.bootstrap=boot;state.allStores=boot.stores||[];state.stores=boot.activeStores||boot.stores||[];state.kpis=boot.kpis;state.targets=boot.targets;
     $('todayLabel').textContent=new Date(boot.today+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
     const countLabel=$('sidebarStoreCount');if(countLabel)countLabel.textContent=state.stores.length+' TOKO AKTIF';const storeTag=$('storeCountTag');if(storeTag)storeTag.textContent=state.stores.length+' TOKO AKTIF';
-    $('versionLabel').textContent='Versi '+boot.appVersion;
+    $('versionLabel').textContent='Versi 2.11.2';
     $('dashboardDate').value=boot.today;$('inputDate').value=boot.today;$('monitoringDate').value=boot.today;$('historyDate').value=boot.today;$('lockDate').value=boot.today;$('ppsaSimDate').value=boot.today;$('ppsaDate').value=boot.today;
     fillSelect('inputStore',state.stores,'Pilih toko');fillSelect('historyStore',state.allStores,'Semua toko');fillSelect('adminStore',state.allStores,'Pilih toko');fillSelect('ppsaSimStore',state.stores,'Pilih toko');if(state.stores.length&&!$('ppsaSimStore').value)$('ppsaSimStore').value=state.stores[0].code;
     renderKpiSelect();renderInputFields();renderAdminTargetFields();
@@ -278,9 +302,9 @@ async function init(){
     setInputDisabled(true);
     connectionReady=true;
     connectionStatus('Terhubung');
-    loadDashboard();
+    await loadDashboard();
   }catch(err){
-    connectionStatus('Belum terhubung','error');
+    connectionReady=false;connectionStatus('Belum terhubung','error');
     $('connectionErrorMessage').textContent=err.message||String(err);
     $('connectionError').classList.remove('d-none');
   }finally{initBusy=false;setLoading(false);}
