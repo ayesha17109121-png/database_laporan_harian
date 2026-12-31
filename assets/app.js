@@ -1,6 +1,64 @@
 
 const state = {bootstrap:null, stores:[], allStores:[], kpis:[], targets:{}, chart:null, indicatorChart:null, achievementColors:null, history:[], adminToken:sessionStorage.getItem('oprV2AdminToken')||'', currentEvidence:{}, currentReportLocked:false, editingStoreCode:'', selectedPage:'dashboard'};
 const $ = id => document.getElementById(id);
+// Sesi personel terpisah dari sesi admin; password tidak disimpan di browser.
+let publicToken=sessionStorage.getItem('oprPublicToken')||'';
+function lockPublic(){
+  document.body.classList.add('public-locked');
+  document.querySelector('.topbar').inert=true;
+  document.querySelector('.app-shell').inert=true;
+}
+function unlockPublic(){
+  document.body.classList.remove('public-locked');
+  document.querySelector('.topbar').inert=false;
+  document.querySelector('.app-shell').inert=false;
+}
+function clearPublic(){
+  publicToken='';state.adminToken='';
+  sessionStorage.removeItem('oprPublicToken');
+  sessionStorage.removeItem('oprV2AdminToken');
+}
+function publicExpired(){
+  lockPublic();clearPublic();location.reload();
+}
+async function publicStart(){
+  lockPublic();
+  const form=$('publicLoginForm'), button=$('publicLoginSubmit'), error=$('publicLoginError');
+  const field=$('publicPassword'), toggle=$('publicPasswordToggle');
+  if(toggle)toggle.addEventListener('click',()=>{
+    field.type=field.type==='password'?'text':'password';
+    toggle.setAttribute('aria-label',field.type==='password'?'Tampilkan password':'Sembunyikan password');
+    toggle.innerHTML=field.type==='password'?'<i class="fa-regular fa-eye"></i>':'<i class="fa-regular fa-eye-slash"></i>';
+  });
+  $('publicLogout').addEventListener('click',async()=>{
+    if(!confirm('Keluar dari aplikasi?'))return;
+    lockPublic();
+    try{await callServer('publicLogout',state.adminToken)}catch(_){}
+    clearPublic();location.reload();
+  });
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(button.disabled)return;
+    button.disabled=true;error.textContent='';
+    try{
+      const result=await callServer('publicLogin',$('publicUsername').value,field.value);
+      if(!result||!result.success)throw new Error(result?.message||'Login gagal.');
+      publicToken=result.data.token;sessionStorage.setItem('oprPublicToken',publicToken);
+      field.value='';unlockPublic();await init();
+    }catch(err){error.textContent=err.message||String(err);field.focus()}
+    finally{button.disabled=false}
+  });
+  if(publicToken){
+    button.disabled=true;error.textContent='Memeriksa sesi…';
+    try{
+      const result=await callServer('publicSession');
+      if(!result?.success)throw new Error(result?.message||'Sesi tidak valid.');
+      error.textContent='';unlockPublic();await init();
+    }catch(err){clearPublic();error.textContent=err.message||String(err)}
+    finally{button.disabled=false}
+  }else{clearPublic();$('publicUsername').focus()}
+}
+
 
 let blocking=0,readCount=0,connectionReady=false,initBusy=false,eventsBound=false;
 let generation=0;
@@ -68,7 +126,7 @@ state.inputLoadedKey='';state.savingReport=false;
 function toast(message,type='success'){
   const el=document.createElement('div');el.className='toast-item'+(type==='error'?' error':'');el.textContent=message;$('toastRegion').appendChild(el);setTimeout(()=>el.remove(),4200);
 }
-function callServer(name,...args){return window.OPRTransport.call(name,...args)}
+function callServer(name,...args){return window.OPRTransport.call(name,publicToken,...args)}
 async function api(name,...args){
   const write=WRITES.has(name);
   if(write)setLoading(true);else readCount++;
@@ -81,6 +139,7 @@ async function api(name,...args){
     return result.data;
   }catch(err){
     failed=!reached;toast(err.message||String(err),'error');
+    if(String(err.message||err).includes('Sesi publik berakhir'))publicExpired();
     if(String(err.message||err).includes('Sesi admin berakhir')){
       state.adminToken='';sessionStorage.removeItem('oprV2AdminToken');setAdminMode(false);
       if(state.selectedPage==='admin')setPage('dashboard');
@@ -1128,4 +1187,4 @@ if(adminForgotPassword){
   });
 }
 
-document.addEventListener('DOMContentLoaded',()=>{ $('retryConnection').addEventListener('click',init); init(); });
+document.addEventListener('DOMContentLoaded',()=>{ $('retryConnection').addEventListener('click',init); publicStart(); });

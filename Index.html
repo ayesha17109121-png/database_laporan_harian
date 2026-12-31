@@ -10,9 +10,17 @@
   <link rel="stylesheet" href="assets/app.css?v=2.11.0-loading5">
   <script defer src="config.js?v=2.11.0"></script>
   <script defer src="assets/transport.js?v=2.11.0"></script>
-  <script defer src="assets/app.js?v=2.11.0-loading2"></script>
+  <script defer src="assets/app.js?v=2.11.1-public-login"></script>
+  <style>
+    body.public-locked .topbar, body.public-locked .app-shell {display:none!important}
+    body.public-locked #publicLoginModal {display:flex!important;z-index:20000!important}
+    body:not(.public-locked) #publicLoginModal {display:none!important}
+    body.public-locked #loadingOverlay {display:none!important}
+    #publicLoginError {color:#b00020;font-weight:600;font-size:13px;min-height:18px;text-align:center;margin:0}
+    #publicLoginSubmit:disabled {opacity:.7;cursor:wait}
+  </style>
 </head>
-<body>
+<body class="public-locked">
   <div id="loadingOverlay" class="loading-overlay show" role="status" aria-live="polite" aria-label="Memproses data OPR">
  <div class="opr-splash">
   <div class="opr-orb-stage">
@@ -34,8 +42,9 @@
     </div>
     <div class="topbar-actions">
       <span id="connectionStatus" class="connection-status" role="status" aria-live="polite">Menghubungkan…</span>
-      <span class="access-pill"><i class="fa-solid fa-unlock-keyhole"></i> Akses personel terbuka</span>
+      <span class="access-pill"><i class="fa-solid fa-unlock-keyhole"></i> Akses personel</span>
       <button id="themeToggle" class="icon-button" type="button" title="Ubah tema"><i class="fa-solid fa-moon"></i></button>
+      <button id="publicLogout" class="icon-button" type="button" title="Keluar" aria-label="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button>
       <button id="adminButton" class="admin-button" type="button"><i class="fa-solid fa-shield-halved"></i><span>Admin</span></button>
     </div>
   </header>
@@ -301,9 +310,30 @@
       <article class="panel table-panel mt-3"><div class="panel-heading"><div><h3>Riwayat Aktivitas</h3><p>Catatan perubahan laporan, toko, target, dan akses tanggal.</p></div><button id="refreshAudit" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-rotate"></i> Muat Ulang</button></div><div class="table-responsive"><table class="table data-table align-middle mb-0"><thead><tr><th>Waktu</th><th>Aksi</th><th>Objek</th><th>Detail</th></tr></thead><tbody id="auditTableBody"><tr><td colspan="4" class="empty-cell">Belum ada aktivitas.</td></tr></tbody></table></div></article>
     </section>
 
-      <footer class="app-footer"><span>OPR · GitHub Pages / GAS · Monitoring Pencapaian Toko</span><span id="versionLabel">Versi 2.11.0</span></footer>
+      <footer class="app-footer"><span>OPR · GitHub Pages / GAS · Monitoring Pencapaian Toko</span><span id="versionLabel">Versi 2.11.1</span></footer>
     </div>
   </main>
+
+  <div id="publicLoginModal" class="modal-shell admin-login-screen" role="dialog" aria-modal="true" aria-labelledby="publicLoginTitle">
+    <div class="admin-login-layout portal-login-layout">
+      <div class="admin-login-visual portal-login-hero" aria-label="Dashboard AREA FAIRUZZABADY"></div>
+      <div class="admin-login-form-side portal-login-card">
+        <div class="admin-login-form-content">
+          <div class="portal-user-badge"><i class="fa-solid fa-user"></i></div>
+          <span class="form-eyebrow">PORTAL PERSONEL</span>
+          <h2 id="publicLoginTitle">Login Personel</h2>
+          <p>Masuk untuk mengakses dashboard AREA FAIRUZZABADY.</p>
+          <form id="publicLoginForm" class="admin-login-form">
+            <label class="field"><span>Username</span><div class="login-input-wrap"><i class="fa-regular fa-user"></i><input id="publicUsername" class="form-control" autocomplete="username" required placeholder="Username"></div></label>
+            <label class="field"><span>Password</span><div class="login-input-wrap password-login-wrap"><i class="fa-solid fa-lock"></i><input id="publicPassword" type="password" class="form-control" autocomplete="current-password" required placeholder="Password"><button id="publicPasswordToggle" class="password-visibility-toggle" type="button" aria-label="Tampilkan password"><i class="fa-regular fa-eye"></i></button></div></label>
+            <button id="publicLoginSubmit" class="btn btn-primary btn-lg admin-login-submit" type="submit">Login <i class="fa-solid fa-arrow-right"></i></button>
+          <p id="publicLoginError" role="alert"></p>
+          </form>
+        </div>
+        <div class="admin-login-copyright">AREA FAIRUZZABADY OPR · VERSI 2.11.1</div>
+      </div>
+    </div>
+  </div>
 
   <div id="adminLoginModal" class="modal-shell admin-login-screen d-none" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
     <div class="admin-login-backdrop" data-close-admin></div>
@@ -324,7 +354,7 @@
           <button class="portal-forgot-password" id="adminForgotPassword" type="button">Lupa Password?</button>
           <div class="admin-login-security"><i class="fa-solid fa-lock"></i><span>Akses aman khusus administrator. Jangan bagikan akun Anda.</span></div>
         </div>
-        <div class="admin-login-copyright">AREA FAIRUZZABADY OPR · VERSI 2.11.0</div>
+        <div class="admin-login-copyright">AREA FAIRUZZABADY OPR · VERSI 2.11.1</div>
       </div>
     </div>
   </div>
