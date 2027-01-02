@@ -135,7 +135,7 @@ function selectDashboardKpi(data,code){
       selectedAchievement:k.code==='KWH'?null:(selectedTarget&&selectedActual!==null?selectedActual/selectedTarget*100:null),
       selectedGap:k.code==='KWH'&&selectedTarget!==null&&selectedActual!==null?selectedActual-selectedTarget:null,rank:null};
   });
-  const ranked=stores.filter(t=>t.selectedAchievement!==null).sort((a,b)=>b.selectedAchievement-a.selectedAchievement);
+  const ranked=rankDashboardStores(stores,k.code==='KWH');
   ranked.forEach((r,i)=>r.rank=i+1);
   return {...data,selectedKpi:k,stores,ranking:ranked.map(r=>({code:r.code,name:r.name,achievement:r.selectedAchievement,actual:r.selectedActual,target:r.selectedTarget}))};
 }
@@ -292,7 +292,7 @@ async function init(){
     const boot=initial.bootstrap;cacheSnapshot(initial.dashboard);state.bootstrap=boot;state.allStores=boot.stores||[];state.stores=boot.activeStores||boot.stores||[];state.kpis=boot.kpis;state.targets=boot.targets;
     $('todayLabel').textContent=new Date(boot.today+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
     const countLabel=$('sidebarStoreCount');if(countLabel)countLabel.textContent=state.stores.length+' TOKO AKTIF';const storeTag=$('storeCountTag');if(storeTag)storeTag.textContent=state.stores.length+' TOKO AKTIF';
-    $('versionLabel').textContent='Versi 2.11.2';
+    $('versionLabel').textContent='Versi 2.11.3';
     $('dashboardDate').value=boot.today;$('inputDate').value=boot.today;$('monitoringDate').value=boot.today;$('historyDate').value=boot.today;$('lockDate').value=boot.today;$('ppsaSimDate').value=boot.today;$('ppsaDate').value=boot.today;
     fillSelect('inputStore',state.stores,'Pilih toko');fillSelect('historyStore',state.allStores,'Semua toko');fillSelect('adminStore',state.allStores,'Pilih toko');fillSelect('ppsaSimStore',state.stores,'Pilih toko');if(state.stores.length&&!$('ppsaSimStore').value)$('ppsaSimStore').value=state.stores[0].code;
     renderKpiSelect();renderInputFields();renderAdminTargetFields();
@@ -424,12 +424,23 @@ async function renderSalesChart(summary){
   const ctx=$('salesChart');if(!ctx)return;try{await loadLib('chart')}catch(err){toast(err.message,'error');return;}if(state.chart)state.chart.destroy();
   state.chart=new Chart(ctx,{type:'bar',data:{labels:['Net Sales'],datasets:[{label:'Target',data:[summary.netSalesTarget],backgroundColor:'#91a9d6',borderRadius:7,maxBarThickness:48},{label:'Aktual',data:[summary.netSalesActual],backgroundColor:'#2e68a8',borderRadius:7,maxBarThickness:48}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:9,boxHeight:9,font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+formatRupiah(c.raw)}}},scales:{y:{beginAtZero:true,ticks:{font:{size:9},callback:v=>new Intl.NumberFormat('id-ID',{notation:'compact',maximumFractionDigits:1}).format(v)},grid:{color:'rgba(120,140,160,.13)'}},x:{grid:{display:false},ticks:{font:{size:10}}}}}});
 }
+// Peringkat semua toko: nilai valid dahulu, laporan tanpa nilai, lalu belum input.
+function rankDashboardStores(stores,isKwh){
+  const metric=s=>isKwh?s.selectedGap:s.selectedAchievement;
+  const group=s=>!s.hasReport?2:Number.isFinite(metric(s))?0:1;
+  return [...stores].sort((a,b)=>{
+    const difference=group(a)-group(b);
+    if(difference)return difference;
+    if(group(a)!==0)return 0;
+    return isKwh?metric(a)-metric(b):metric(b)-metric(a);
+  });
+}
 function renderStoreTable(data){
   const k=data.selectedKpi;
   const isKwh=k.code==='KWH';
   $('selectedKpiTag').textContent=k.name;
   $('storeTableSubtitle').textContent=isKwh
-    ?'Menampilkan target, aktual, dan gap pemakaian listrik. Gap positif berarti pemakaian aktual melampaui target.'
+    ?'Peringkat listrik mengikuti GAP terkecil. Gap positif berarti pemakaian aktual melampaui target.'
     :'Peringkat mengikuti achievement indikator terpilih. Merah berarti aktual di bawah target, hijau berarti aktual mencapai atau melampaui target.';
   $('storeTableHead').innerHTML=`
     <tr>
@@ -442,8 +453,7 @@ function renderStoreTable(data){
     <tr>
       <th>TARGET</th><th>AKTUAL</th><th>${isKwh?'GAP':'ACHIEVEMENT'}</th>
     </tr>`;
-  let rows=[...data.stores];
-  if(!isKwh)rows.sort((a,b)=>(b.selectedAchievement??-1)-(a.selectedAchievement??-1));
+  const rows=rankDashboardStores(data.stores,isKwh);
   $('storeTableBody').innerHTML=rows.map((s,i)=>{
     const metric=isKwh
       ?(s.selectedGap===null?'—':formatNumber(s.selectedGap,1)+' kWh')
@@ -458,7 +468,7 @@ function renderStoreTable(data){
     const metricClass=isKwh?'gap-cell':(hasComparableValues?(isAcvAchieved?'achievement-cell is-achieved':(isAcvBelow?'achievement-cell is-below-target':'achievement-cell')):'achievement-cell');
     const achievementColor=actualAcv===null?'':(isAcvAchieved?achievementSettings.dailyAchievedColor:(isAcvBelow?achievementSettings.dailyBelowColor:''));
     const achievementStyle=achievementColor?` style="background:${blendColor(achievementColor,.20)};color:${achievementColor};border-color:${blendColor(achievementColor,.42)}"`:'';
-    const rank=!isKwh&&s.selectedAchievement!==null?i+1:'—';
+    const rank=i+1;
     return `<tr>
       <td>${rank}</td>
       <td class="identity-cell"><strong>${escapeHtml(s.name)}</strong><small>${escapeHtml(s.code)}</small></td>
@@ -880,8 +890,8 @@ async function exportMonitoringImage(block, format, button){
 const PPSA_SIMULATION_WEIGHTS = [
   {code:'APC',label:'APC',weight:25},
   {code:'PWP',label:'PWP',weight:25},
-  {code:'PSM',label:'PSM',weight:20},
-  {code:'SERTIS',label:'SERTIS',weight:30}
+  {code:'PSM',label:'PSM',weight:30},
+  {code:'SERTIS',label:'SERTIS',weight:20}
 ];
 
 function ppsaSimulationStorageKey(){
